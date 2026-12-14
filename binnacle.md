@@ -1,0 +1,66 @@
+# Diário de bordo
+
+Anotações do que cada um for fazendo no Tech Challenge da Fase 4. Serve para acompanhar o trabalho do outro sem precisar revisar o Git inteiro, e é também a trilha de decisões do projeto (a parte de governança pede responsáveis e decisões registradas).
+
+Organizado por **dia**: cada data é o que uma pessoa fechou naquele dia; o estado atual é sempre a última entrada. Cada entrada traz o que foi feito e, quando houver, **Decisões**, **Para alinhar com o outro** e **Em aberto**.
+
+---
+
+## 14/12/2026 - German
+
+Comecei o Stage 0 pela base: projeto Python com `uv`, DVC com remoto no Google Drive e os dados brutos versionados. Dois PRs mergeados na `develop`: #1 (`chore:` setup do projeto) e #2 (`data:` ponteiros do DVC).
+
+### Projeto com uv
+
+- Python **3.12** fixado em `.python-version`.
+- `pyproject.toml` com o DVC no grupo `dev` (`dvc[gdrive]>=3.67` e `pyopenssl>=25`, a mesma correção de compatibilidade com o `cryptography` que precisamos na Fase 3).
+- `uv.lock` resolvido para Windows, Linux e macOS, só com o PyPI público (conferi: os 115 pacotes vêm de `pypi.org`).
+- `.gitattributes` forçando LF em todos os arquivos de texto. Na Fase 3 os `.sh` quebraram no Windows por causa de CRLF.
+- `.gitignore`: mantive o modelo de Python do GitHub e acrescentei `.env.*` (com exceção para `.env.example`), os arquivos locais do MLflow (`mlflow.db`, `mlruns/`, `mlartifacts/`) e pastas de IDE.
+
+O repositório local fica em `C:\dev\tech-challenge-04`, **fora do OneDrive**: o cache do DVC guarda uma segunda cópia do `loan.csv` (1,2 GB) e o OneDrive tentaria sincronizar tudo isso, além de travar arquivos em uso.
+
+### Dados no DVC
+
+- `data/raw/loan.csv` (1,2 GB, 2.260.668 linhas) e `data/raw/LCDataDictionary.xlsx` versionados com DVC. No Git ficam só os ponteiros `.dvc`.
+- Remoto `gdrive_storage`: subpasta **`fase4`** dentro da pasta do Drive que já usamos como remoto na Fase 3. Os objetos da Fase 3 continuam em `files/`, ao lado.
+- `dvc push` feito e conferido: `dvc status -c` responde que cache e remoto estão em sincronia.
+
+Os Parquet de referência e de produção **não** estão no remoto ainda: eles vão sair do script da base de treino (`make data`), como etapas do `dvc.yaml`.
+
+### Três problemas no caminho
+
+1. **`uv lock` falhava** ao tentar resolver para PyPy no Windows: o `pywin32`, dependência do DVC, não tem versão para PyPy. Restringi o `[tool.uv] environments` ao CPython, que é o que usamos. O `uv add` também tinha gravado `dvc>=2.13.0` como piso, o que deixaria instalar um DVC 2.x; subi para `>=3.67`.
+2. **`dvc push` com `invalid_grant`.** O token do Google fica salvo por client ID em `%LOCALAPPDATA%\pydrive2fs\Cache\<client_id>\default.json`. Como o cliente OAuth é o mesmo da Fase 3, o DVC achou o token antigo, que já tinha expirado (app em modo teste: 7 dias). Tirei o arquivo do lugar, rodei o push de novo e o navegador abriu para um login novo.
+3. **"Confirm ... exists and you can access it".** O DVC **não cria** a pasta de destino do remoto (`gdrive://<id>/fase4`): ela precisa existir antes. Criei a subpasta `fase4` pela API do Drive; depois disso o push subiu os 2 arquivos.
+
+### Decisões
+
+- **Remoto numa subpasta própria**, não na raiz da pasta da Fase 3: além de separar os dados das duas fases, evita que um `dvc gc --cloud` rodado aqui apague os objetos da Fase 3, que este projeto não referencia.
+- **Credenciais só em `.dvc/config.local`**, que o `.dvc/.gitignore` mantém fora do Git. Telemetria do DVC desligada só na minha máquina (também no `config.local`).
+- **Fluxo de branches:** `main` = entrega (já está protegida), `develop` = integração, uma branch por tarefa a partir da `develop`, com PR. Branch mergeada é apagada.
+
+### Para alinhar com o Fellipe
+
+1. **Setup do DVC na tua máquina** (o client ID e o secret são os do cliente OAuth da Fase 3; o primeiro `dvc pull` abre o navegador):
+
+   ```powershell
+   git clone https://github.com/GerBru/ml-engineering-04.git
+   cd ml-engineering-04
+   git checkout develop
+   uv sync --group dev
+   uv run dvc remote modify --local gdrive_storage gdrive_client_id "<id>"
+   uv run dvc remote modify --local gdrive_storage gdrive_client_secret "<secret>"
+   uv run dvc pull
+   ```
+
+   Se der `invalid_grant`, é o token da Fase 3 vencido: tira o `default.json` da pasta do `pydrive2fs` e roda de novo.
+2. **Ordem para alterar dado:** `dvc add` → commit do `.dvc` → `dvc push` → `git push`. Sem o `dvc push`, quem recebe o ponteiro não consegue fazer `dvc pull`.
+3. **Prefixos de commit** (lista do plano): `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`, `build`, `data`. O hook de `commit-msg` no pre-commit é teu no Stage 0.
+
+### Em aberto
+
+- Proteção da `develop` e exclusão automática de branch depois do merge.
+- CI no GitHub Actions (lint + pytest).
+- Base de treino (`make data`): referência de 2013, 8 lotes de produção (2014T1 a 2015T4) e `manifest.json` com os hashes.
+- Juntos: lista de features, definição do alvo e esquema do `drift_<lote>.json`.
