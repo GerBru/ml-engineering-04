@@ -1,0 +1,21 @@
+[project]
+name = "tech-challenge-04"
+version = "0.1.0"
+description = "Tech Challenge Fase 4: monitoramento, drift, qualidade de dados e governança de um modelo de crédito."
+requires-python = ">=3.12"
+dependencies = []
+
+[tool.uv]
+# O lock resolve para os três sistemas (a dupla usa Windows e o CI roda em Linux),
+# só no CPython: o pywin32, dependência do DVC, não tem versão para o PyPy.
+environments = [
+    "sys_platform == 'darwin' and platform_python_implementation == 'CPython'",
+    "sys_platform == 'linux' and platform_python_implementation == 'CPython'",
+    "sys_platform == 'win32' and platform_python_implementation == 'CPython'",
+]
+
+[dependency-groups]
+dev = [
+    "dvc[gdrive]>=3.67",
+    "pyopenssl>=25",
+]

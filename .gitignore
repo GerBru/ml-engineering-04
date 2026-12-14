@@ -221,3 +221,19 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ── Projeto (Tech Challenge Fase 4) ──────────────────────────────────────────
+# Variáveis de ambiente: só o exemplo vai para o Git.
+.env.*
+!.env.example
+
+# MLflow local: banco e artefatos ficam fora do Git (o plano proíbe artefatos
+# pesados no repositório).
+mlflow.db
+mlruns/
+mlartifacts/
+
+# Sistema operacional / IDE
+.DS_Store
+.idea/
+.vscode/
