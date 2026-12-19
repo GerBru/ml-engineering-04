@@ -1,8 +1,8 @@
 # Diário de bordo
 
-Anotações do que cada um for fazendo no Tech Challenge da Fase 4. Serve para acompanhar o trabalho do outro sem precisar revisar o Git inteiro, e é também a trilha de decisões do projeto (a parte de governança pede responsáveis e decisões registradas).
+Anotações do andamento do Tech Challenge da Fase 4. É a trilha de decisões do projeto (a parte de governança pede responsáveis e decisões registradas) e a fonte para o README e o vídeo.
 
-Organizado por **dia**: cada data é o que uma pessoa fechou naquele dia; o estado atual é sempre a última entrada. Cada entrada traz o que foi feito e, quando houver, **Decisões**, **Para alinhar com o outro** e **Em aberto**.
+Organizado por **dia**: o estado atual é sempre a última entrada. Cada entrada traz o que foi feito e, quando houver, **Decisões** e **Em aberto**.
 
 ---
 
@@ -64,3 +64,23 @@ Os Parquet de referência e de produção **não** estão no remoto ainda: eles 
 - CI no GitHub Actions (lint + pytest).
 - Base de treino (`make data`): referência de 2013, 8 lotes de produção (2014T1 a 2015T4) e `manifest.json` com os hashes.
 - Juntos: lista de features, definição do alvo e esquema do `drift_<lote>.json`.
+
+---
+
+## 19/12/2026 - German
+
+Escopo reduzido aos requisitos obrigatórios do enunciado.
+
+- `README.md` com a checklist de entrega: só o que o enunciado pede, incluindo o vídeo STAR.
+
+### Decisões
+
+- **Sem extras:** saem CI, testes automatizados, pre-commit, Makefile, Docker, Prometheus/Grafana, `dvc.yaml` e `manifest.json`. O prazo é curto.
+- **Ficam** `uv` e DVC, que já estavam prontos, além do fluxo de branches com PR e dos commits semânticos (requisito do enunciado).
+- **Prefixos de commit:** `feat`, `fix`, `docs`, `refactor`, `chore`, `data`.
+- **Divisão da dupla pelo ponto forte de cada um** (antes era pelo ponto fraco, para aprender; o prazo não permite mais): German fica com modelagem, drift, governança/LGPD, análise causal e roteiro do vídeo; Fellipe com ingestão, contrato Pandera, runner, MLflow, alertas e arquitetura.
+
+### Em aberto
+
+- Script de ingestão (Fellipe): referência de 2013 e 8 lotes de produção (2014T1 a 2015T4).
+- Seção do modelo no `config.yaml` (German): alvo, features e colunas removidas.
