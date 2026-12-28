@@ -84,3 +84,20 @@ Escopo reduzido aos requisitos obrigatórios do enunciado.
 
 - Script de ingestão (Fellipe): referência de 2013 e 8 lotes de produção (2014T1 a 2015T4).
 - Seção do modelo no `config.yaml` (German): alvo, features e colunas removidas.
+
+---
+
+## 28/12/2026 - German
+
+Seção do modelo no `config.yaml`: alvo, recorte e as 20 features (16 numéricas, 4 categóricas). Recorte: 36 meses, só pedidos individuais, desfecho final; 100.422 empréstimos em 2013 e 445 mil de 2014 a 2015.
+
+### Decisões
+
+- **Só atributos da concessão.** Colunas pós-concessão saem por vazamento; um XGBoost rápido com as 20 features dá AUC de 0,678 na validação de 2013, sem sinal de vazamento.
+- **`grade` fica nos dados, fora do modelo:** repete a informação do `int_rate` e é usada no contrato e na análise causal.
+- **`initial_list_status` fora:** é política do Lending Club, passa de 27% para 59% de `w` entre 2013 e 2015 e não melhora o AUC.
+- **Redundantes fora** (|Spearman| > 0,8 com uma feature mantida), como `installment` e `tot_hi_cred_lim`.
+
+### Para a análise causal
+
+- Sem simulação, o AUC por trimestre fica estável (0,68 a 0,70), mas o modelo subestima o risco cada vez mais: em 2015T4 o default real é 14,7% e o previsto, 10,1%. O drift natural aparece na calibração, não no AUC.
