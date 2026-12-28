@@ -3,11 +3,25 @@ name = "tech-challenge-04"
 version = "0.1.0"
 description = "Tech Challenge Fase 4: monitoramento, drift, qualidade de dados e governança de um modelo de crédito."
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "mlflow>=3.19.0",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "pyyaml>=6.0.4",
+    "scikit-learn>=1.10.0",
+    "xgboost>=3.5.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "credit_monitor"
 
 [tool.uv]
-# O lock resolve para os três sistemas (a dupla usa Windows e o CI roda em Linux),
-# só no CPython: o pywin32, dependência do DVC, não tem versão para o PyPy.
+# O lock resolve para Windows, Linux e macOS, só no CPython:
+# o pywin32, dependência do DVC, não tem versão para o PyPy.
 environments = [
     "sys_platform == 'darwin' and platform_python_implementation == 'CPython'",
     "sys_platform == 'linux' and platform_python_implementation == 'CPython'",
