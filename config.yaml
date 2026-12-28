@@ -1,0 +1,124 @@
+# Configuração do projeto.
+# Seção "modelo": alvo, recorte do experimento e features.
+# Caminhos e limiares entram em seções próprias.
+
+modelo:
+  semente: 42
+
+  # Alvo: inadimplência entre empréstimos com desfecho final.
+  # Os demais status (Current, Late, In Grace Period...) ficam fora: ainda não têm desfecho.
+  alvo:
+    nome: default
+    coluna_origem: loan_status
+    positivos: ["Charged Off", "Default"]
+    negativos: ["Fully Paid"]
+
+  recorte:
+    term: 36                       # os de 60 meses estão censurados desde 2014
+    application_type: Individual   # pedidos conjuntos só aparecem no fim de 2015 (238 linhas)
+    referencia:                    # Dataset de Referência (treino e validação)
+      inicio: "2013-01"
+      fim: "2013-12"
+      fracao_validacao: 0.2
+    producao:                      # lotes que viram o Dataset de Produção
+      inicio: "2014-01"
+      fim: "2015-12"
+      frequencia: trimestral       # plano B: semestral
+
+  # Features do modelo: só o que se conhece no momento da concessão.
+  features:
+    numericas:
+      - loan_amnt
+      - int_rate
+      - annual_inc
+      - dti
+      - revol_bal
+      - revol_util
+      - inq_last_6mths
+      - open_acc
+      - total_acc
+      - delinq_2yrs
+      - pub_rec
+      - mort_acc
+      - acc_open_past_24mths
+      - tot_cur_bal
+      - total_rev_hi_lim
+      - mo_sin_old_rev_tl_op
+    categoricas:
+      - emp_length
+      - home_ownership
+      - verification_status
+      - purpose
+
+  # Ficam nos dados, mas não entram no modelo.
+  auxiliares:
+    - issue_d   # define o lote
+    - term      # regra do contrato
+    - grade     # regra do contrato e análise causal (default dentro de cada grade)
+
+  # Registro do que ficou fora e por quê (trilha para a governança).
+  # A ingestão mantém só features, auxiliares e alvo: qualquer coluna não listada acima já fica de fora.
+  removidas:
+    vazamento:                     # só existem depois da concessão
+      - out_prncp
+      - out_prncp_inv
+      - total_pymnt
+      - total_pymnt_inv
+      - total_rec_prncp
+      - total_rec_int
+      - total_rec_late_fee
+      - recoveries
+      - collection_recovery_fee
+      - last_pymnt_d
+      - last_pymnt_amnt
+      - next_pymnt_d
+      - last_credit_pull_d
+      - pymnt_plan
+      - debt_settlement_flag
+      - debt_settlement_flag_date
+      - "settlement_*"
+      - "hardship_*"
+    pii:                           # texto livre ou identificação
+      - emp_title
+      - title
+      - desc
+      - url
+    proxies_sensiveis:             # localização pode carregar raça e renda (mitigação de vieses)
+      - zip_code
+      - addr_state
+    redundantes:                   # mesma informação de uma feature mantida (|Spearman| > 0,8)
+      - funded_amnt
+      - funded_amnt_inv
+      - installment
+      - sub_grade
+      - pub_rec_bankruptcies
+      - tot_hi_cred_lim
+      - avg_cur_bal
+      - total_bc_limit
+      - bc_util
+      - bc_open_to_buy
+      - percent_bc_gt_75
+    politica_da_plataforma:        # decisão do Lending Club, não do cliente; muda muito no tempo e não melhora o AUC
+      - initial_list_status
+    vazias_ou_constantes:          # 100% nulas em 2013 ou com valor único no recorte
+      - id
+      - member_id
+      - policy_code
+      - disbursement_method
+      - "*_joint"
+      - "sec_app_*"
+      - open_acc_6m
+      - open_act_il
+      - open_il_12m
+      - open_il_24m
+      - mths_since_rcnt_il
+      - total_bal_il
+      - il_util
+      - open_rv_12m
+      - open_rv_24m
+      - max_bal_bc
+      - all_util
+      - inq_fi
+      - total_cu_tl
+      - inq_last_12m
+    # Os demais atributos de bureau ficaram fora por simplicidade: AUC univariada baixa (até 0,56) ou muitos nulos.
