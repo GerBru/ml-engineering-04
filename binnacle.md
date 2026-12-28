@@ -93,6 +93,8 @@ Seção do modelo no `config.yaml`: alvo, recorte e as 20 features (16 numérica
 
 Rascunho da governança no README: PII, base legal, retenção e vieses. A análise causal tem as primeiras evidências; o resto espera os resultados do drift.
 
+Baseline: `training/train.py` (treino, SHAP e registro no MLflow) e `src/credit_monitor/model.py` (`predict_proba`). Testado com uma referência provisória fora do repositório; o modelo oficial sai quando a ingestão estiver pronta.
+
 ### Decisões
 
 - **Só atributos da concessão.** Colunas pós-concessão saem por vazamento; um XGBoost rápido com as 20 features dá AUC de 0,678 na validação de 2013, sem sinal de vazamento.
