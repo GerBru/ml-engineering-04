@@ -91,6 +91,8 @@ Escopo reduzido aos requisitos obrigatórios do enunciado.
 
 Seção do modelo no `config.yaml`: alvo, recorte e as 20 features (16 numéricas, 4 categóricas). Recorte: 36 meses, só pedidos individuais, desfecho final; 100.422 empréstimos em 2013 e 445 mil de 2014 a 2015.
 
+Rascunho da governança no README: PII, base legal, retenção e vieses. A análise causal tem as primeiras evidências; o resto espera os resultados do drift.
+
 ### Decisões
 
 - **Só atributos da concessão.** Colunas pós-concessão saem por vazamento; um XGBoost rápido com as 20 features dá AUC de 0,678 na validação de 2013, sem sinal de vazamento.
